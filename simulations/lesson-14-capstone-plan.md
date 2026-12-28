@@ -72,8 +72,8 @@ These results establish that neither planned artifact was present at this
 preflight checkpoint. The analyst's `agent_control -l` output listed
 `SOC-WIN11` (agent `001`) as `Active`; `SOC-UBUNTU` (`002`) was `Disconnected`.
 The Ubuntu endpoint is outside this Windows-only exercise. The analyst
-created a fresh `SOC-WIN11` snapshot on 2026-09-26 at 22:34 local
-time; its VMware label is not included here. No Lesson 14 simulation command
+created a fresh `SOC-WIN11` snapshot, `lesson-14-before-capstone`,
+on 2026-09-26 at 22:34 local time. No Lesson 14 simulation command
 had been run at the end of preflight.
 
 ## Controlled simulation — command result
@@ -140,7 +140,7 @@ parentage: its `ParentProcessGuid` equals the PowerShell `ProcessGuid` in
 record `109053`. Its own `ProcessGuid` equals the `reg.exe` GUID in the
 Registry SetValue record `109058`. Together, the three records support the
 controlled PowerShell → `reg.exe` → Run-value sequence. The native Sysmon
-records have not yet been exported or hash-verified for retention. The stored
+records were then exported and hash-verified, as described below. The stored
 Run command was not observed executing; the marker file was absent at both
 observed post-command checks.
 
@@ -157,7 +157,8 @@ observed post-command checks.
 
 The expected parent-child link and both alert IDs are verified in the
 reviewed records. The three correlated Sysmon records are now preserved
-in a hash-verified native export; the final case assessment remains. A missing
+in a hash-verified native export, and the case report holds the final
+assessment. A missing
 alert would be documented as a visibility or detection finding rather than
 silently treated as a pass.
 
@@ -175,8 +176,8 @@ The Mac-side SHA-256 matches, confirming byte-for-byte transfer integrity.
 The [evidence manifest](../docs/evidence/lesson-14-evidence-manifest.md)
 records the acquisition, checks, transfer, and limitations.
 The [capstone case report](../incident-reports/lesson-14-powershell-run-key-capstone.md)
-is drafted for repository review. It assesses the two alerts, the process
-chain, the Run-value change, cleanup, and the limits of the selected evidence.
+assesses the two alerts, the process chain, the Run-value change, cleanup, and
+the limits of the selected evidence.
 
 ## Investigation questions
 
@@ -196,7 +197,7 @@ chain, the Run-value change, cleanup, and the limits of the selected evidence.
 - Hash the native export on `SOC-WIN11` and after transfer to confirm that the
   repository copy is identical.
 - Publish only reviewed, sanitized excerpts and the bounded native export.
-- Review the drafted final case in `incident-reports/` for evidence links,
+- Retain the final case in `incident-reports/` with evidence links,
   ATT&CK assessment, disposition, cleanup, and limitations.
 
 ## Cleanup and completion criteria

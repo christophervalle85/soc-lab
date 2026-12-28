@@ -106,7 +106,7 @@ The activity matched the documented, authorized simulation on the intended
 endpoint. Cleanup output shows the specific Run value absent after deletion;
 the planned text marker file was absent at the observed checks. No containment
 or account action was warranted for this controlled test. The case can be
-closed within its defined scope after repository review.
+closed within its defined scope.
 
 This was not an exhaustive endpoint investigation. The retained `.evtx`
 contains only three selected events; the Wazuh excerpts represent two selected
