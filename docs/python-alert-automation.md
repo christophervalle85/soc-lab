@@ -11,6 +11,12 @@ The first version intentionally does not create Markdown reports or redact
 local input. Evidence selected for publication must still be reviewed and
 sanitized separately before it is committed to Git.
 
+## Requirements
+
+Python 3.11 or newer, with no other packages. Older versions cannot read the
+`+0000` offset in raw Wazuh timestamps, so they print the original text instead
+of converting it to UTC.
+
 ## Supported input
 
 Pass one or more JSON file paths. Each file may contain either:
