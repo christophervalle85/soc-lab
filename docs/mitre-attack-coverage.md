@@ -40,7 +40,8 @@ triage record.
 | Execution | [T1059.003 — Command and Scripting Interpreter: Windows Command Shell](https://attack.mitre.org/techniques/T1059/003/) | Windows | Sysmon process telemetry; Wazuh `Suspicious Windows cmd shell execution` alert | Analyst mapping from retained process evidence | Behavior validated | The retained event shows `cmd.exe` launching the documented `wevtutil.exe` and `findstr.exe` validation sequence. This validates command-shell telemetry and detection, not malicious intent. |
 | Execution | [T1059.001 — Command and Scripting Interpreter: PowerShell](https://attack.mitre.org/techniques/T1059/001/) | Windows | Sysmon Event ID 1 process telemetry; custom Wazuh rule `100100`, level `5` | Analyst mapping encoded in a controlled custom rule | Behavior validated | Lesson 7 Sysmon record `5154` proved endpoint telemetry but produced no visible alert. After rule `100100` was added in Lesson 8, the exact marker `SOC-LAB-LESSON8-T1059-001` generated Sysmon record `65220` and a live Wazuh alert on 2026-09-15 at 14:24:49.697 dashboard time. Control record `65365` used a different marker and produced no rule `100100` alert in a bounded Wazuh search. The retained evidence validates controlled PowerShell execution and both expected-match and expected-nonmatch paths. |
 | Persistence, Privilege Escalation | [T1547.001 — Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder](https://attack.mitre.org/techniques/T1547/001/) | Windows | Sysmon Event ID 13 Registry telemetry; native Wazuh rule `92302`, level `6` | Wazuh alert corroborated by analyst-controlled simulation | Behavior validated | Lesson 10 created one temporary current-user `Run` value named `SocLabLesson10` with a harmless marker command. Sysmon record `101507` captured the `SetValue` operation from `reg.exe`, and Wazuh generated rule `92302` with the expected `T1547.001` mapping. Cleanup verification proved that the value was removed and the marker file was not created. |
-| Defense Evasion | [T1070.004 — Indicator Removal: File Deletion](https://attack.mitre.org/techniques/T1070/004/) | Windows | Sysmon process telemetry; Wazuh rule `92021`, level `3` | Wazuh alert | Detection observed | Wazuh recorded the separate event on 2026-09-02 at 12:59:53.122 in the dashboard (Sysmon record `8222`). The Wazuh-agent parent launched PowerShell and removed its temporary `secpol.cfg` file, satisfying the vendor mapping. This was benign agent maintenance, not the Lesson 7 marker, and it does not establish detection coverage for `T1059.001`. |
+| Defense Impairment, Persistence | [T1112 — Modify Registry](https://attack.mitre.org/techniques/T1112/) | Windows | Sysmon Event ID 1 and 13 telemetry; native Wazuh rule `92041`, level `10` | Wazuh alert, confirmed in the Lesson 11 investigation | Behavior validated | Rule `92041` mapped the Lesson 10 `reg.exe` command to this technique, and Sysmon records `101505` and `101507` show the command and the Registry value it set. The same rule also carried `T1027` (Obfuscated Files or Information), which the evidence does not support because the command is plain text. In Lesson 14, Sysmon record `109058` shows `reg.exe` setting the `SocLabCapstone` Run value. That mapping is an analyst assessment of the event, not a retained alert. |
+| Stealth | [T1070.004 — Indicator Removal: File Deletion](https://attack.mitre.org/techniques/T1070/004/) | Windows | Sysmon process telemetry; Wazuh rule `92021`, level `3` | Wazuh alert | Detection observed | Wazuh recorded the separate event on 2026-09-02 at 12:59:53.122 in the dashboard (Sysmon record `8222`). The Wazuh-agent parent launched PowerShell and removed its temporary `secpol.cfg` file, satisfying the vendor mapping. This was benign agent maintenance, not the Lesson 7 marker, and it does not establish detection coverage for `T1059.001`. |
 
 ## Lesson 7 Detection-Coverage Finding
 
@@ -55,8 +56,7 @@ often described together:
 In practical terms, the endpoint recorded the activity, but the current Wazuh
 rules did not turn that activity into a visible alert. This is a detection or
 rule-matching opportunity rather than evidence that endpoint collection failed.
-It provides a verified starting point for the custom-rule work planned for
-Lesson 8.
+It became the starting point for the custom rule written in Lesson 8.
 
 The Wazuh-agent `secpol.cfg` deletion is documented as a separate observation. It
 shows that another PowerShell-associated Sysmon event can satisfy an existing
@@ -108,6 +108,10 @@ this bounded variation.
 | [`lesson-08-wazuh-rule-100100-negative-control-no-alert.png`](../screenshots/lesson-08-wazuh-rule-100100-negative-control-no-alert.png) | Bounded Wazuh Threat Hunting query for agent `001` and rule `100100` returning no results during the control-test window |
 | [`lesson-10-wazuh-rule-92302-t1547-001-registry-run-alert.pdf`](evidence/lesson-10-wazuh-rule-92302-t1547-001-registry-run-alert.pdf) | `SOC-WIN11`, Sysmon Event ID `13` record `101507`, `reg.exe`, the `SocLabLesson10` Run value, marker command, native Wazuh rule `92302`, level `6`, and vendor mapping `T1547.001` |
 | [`lesson-10-registry-run-key-simulation.md`](../simulations/lesson-10-registry-run-key-simulation.md) | Authorized simulation scope, execution procedure, detection result, limitations, and verified Registry and filesystem cleanup |
+| [`lesson-11-wazuh-rule-92041-registry-process-alert.json`](evidence/lesson-11-wazuh-rule-92041-registry-process-alert.json) | `SOC-WIN11`, Sysmon Event ID `1` record `101505`, `reg.exe` command line, `cmd.exe` parent, rule `92041`, level `10`, and vendor mappings `T1112` and `T1027` |
+| [`lesson-11-registry-run-key-investigation.md`](../incident-reports/lesson-11-registry-run-key-investigation.md) | Why `T1112` and `T1547.001` are supported, and why `T1027` and `T1105` are not |
+| [`lesson-14-wazuh-rule-92302-registry-run-alert.json`](evidence/lesson-14-wazuh-rule-92302-registry-run-alert.json) | `SOC-WIN11`, Sysmon Event ID `13` record `109058`, `reg.exe`, and the `SocLabCapstone` Run value |
+| [`lesson-14-powershell-run-key-capstone.md`](../incident-reports/lesson-14-powershell-run-key-capstone.md) | `T1112` as an analyst assessment of record `109058`, with the process chain and cleanup |
 
 The Lesson 7 PowerShell Event ID 1 now has sanitized public screenshot evidence.
 The separate rule `92021` observation is retained as a three-page PDF export so
@@ -152,6 +156,8 @@ Future entries must follow these rules:
 - [T1059.001 — PowerShell](https://attack.mitre.org/techniques/T1059/001/)
 - [T1070.004 — File Deletion](https://attack.mitre.org/techniques/T1070/004/)
 - [T1547.001 — Registry Run Keys / Startup Folder](https://attack.mitre.org/techniques/T1547/001/)
+- [T1112 — Modify Registry](https://attack.mitre.org/techniques/T1112/)
 
 Technique names and descriptions were reviewed against the live official
-ATT&CK pages on 2026-09-10.
+ATT&CK pages on 2026-09-10. `T1112` was added and all tactic names were checked
+against ATT&CK v20.2 on 2026-12-27.
