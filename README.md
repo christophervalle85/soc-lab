@@ -15,7 +15,7 @@ A small security operations lab I built to practice an analyst's work from end t
 | [Tuning that alert](docs/detection-tuning-validation.md) | I wrote a narrow rule that lowers the known harmless pattern to level 3. A script with a different name still alerts at level 15. |
 | [Closing a detection gap](docs/custom-wazuh-rule-development.md) | Sysmon recorded my PowerShell test, but I saw no alert for it, so I wrote a custom rule and tested it with a match and a non-match. |
 | [The same rule in Sigma](docs/sigma-detection-engineering.md) | A portable version of my rule. I translated it to an OpenSearch query and tested the rule with one matching and one non-matching sample event. |
-| [ATT&CK coverage](docs/mitre-attack-coverage.md) | Techniques from Lessons 5 to 10, what my evidence supports, and where an alert's label claims more than that. |
+| [ATT&CK coverage](docs/mitre-attack-coverage.md) | Techniques from Lessons 5 to 14, what my evidence supports, and where an alert's label claims more than that. |
 
 ## The lab
 

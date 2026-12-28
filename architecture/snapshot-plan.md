@@ -19,7 +19,10 @@
   configuration, and Operational event logging validated
 - [x] `03-wazuh-agent-installed` — enrolled Wazuh agent, Sysmon event-channel
   collection, active dashboard status, and end-to-end telemetry validated
-- `04-before-simulation`
+- [x] `04-before-simulation` — created on 2026-09-23, before the Lesson 10
+  Registry Run-key simulation
+- [x] `lesson-14-before-capstone` — created on 2026-09-26, before the Lesson 14
+  capstone command
 
 ## Ubuntu Endpoint
 
